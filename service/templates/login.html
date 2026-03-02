@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div style="
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:80vh;
+    padding:20px; /* додаємо відступи з боків */
+    box-sizing:border-box;
+">
+
+    <div style="
+        background:#ffffff;
+        border-radius:14px;
+        padding:40px 30px;
+        box-shadow:0 4px 20px rgba(0,0,0,0.08);
+        width:100%;
+        max-width:400px;
+    ">
+
+        <h1 class="mb-4 fw-bold text-center">Вхід</h1>
+
+        <form method="post" style="display:flex; flex-direction:column; gap:18px;">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" style="
+                background:#000000;
+                color:white;
+                padding:10px 20px;
+                border:none;
+                border-radius:6px;
+                font-size:16px;
+                transition:0.2s;
+            "
+            onmouseover="this.style.background='#333';"
+            onmouseout="this.style.background='#000';"
+            >
+                Увійти
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

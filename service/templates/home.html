@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <h2 class="mb-4">Мій кабінет</h2>
+
+    <div class="mb-4 d-flex gap-2 flex-wrap">
+        <a href="{% url 'create_application' %}" class="btn btn-success">
+            ➕ Створити заявку
+        </a>
+
+        <a href="{% url 'profile_edit' %}" class="btn btn-secondary">
+            👤 Мій профіль
+        </a>
+    </div>
+
+    {% if user.applications.exists %}
+        {% for app in user.applications.all %}
+        <div style="
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border-left: 6px solid
+            {% if app.priority == 'High' %} red
+            {% elif app.priority == 'Medium' %} orange
+            {% else %} green
+            {% endif %};
+        ">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h5 style="margin:0; font-weight:600;">
+                    {{ app.title }}
+                </h5>
+
+                {% if app.status == "New" %}
+                    <span style="color:blue; font-weight:600;">Нова</span>
+                {% elif app.status == "In_progress" %}
+                    <span style="color:orange; font-weight:600;">В роботі</span>
+                {% elif app.status == "Done" %}
+                    <span style="color:green; font-weight:600;">Виконано</span>
+                {% elif app.status == "Rejected" %}
+                    <span style="color:red; font-weight:600;">Відхилено</span>
+                {% endif %}
+            </div>
+
+            <div style="margin-top:12px; color:#555; font-size:14px;">
+                <div>
+                    Пріоритет:
+                    <strong>
+                        {% if app.priority == "High" %}
+                            <span style="color:red;">Високий</span>
+                        {% elif app.priority == "Medium" %}
+                            <span style="color:orange;">Середній</span>
+                        {% else %}
+                            <span style="color:green;">Низький</span>
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="mt-1">
+                    Створено: {{ app.created_at|date:"d.m.Y H:i" }}
+                </div>
+
+                <div>
+                    Оновлено: {{ app.updated_at|date:"d.m.Y H:i" }}
+                </div>
+            </div>
+
+            <div style="margin-top:15px;">
+                <a href="{% url 'application_detail' app.pk %}" class="btn btn-primary btn-sm">
+                    Переглянути
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-muted mt-4">
+            У вас поки що немає заявок.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

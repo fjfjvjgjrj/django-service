@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div style="
+        background:#ffffff;
+        border-radius:14px;
+        padding:30px;
+        box-shadow:0 4px 20px rgba(0,0,0,0.08);
+        max-width:800px;
+        margin:auto;
+    ">
+        <div style="border-bottom:1px solid #eee; padding-bottom:10px; margin-bottom:20px;">
+            <h4 class="mb-0 fw-bold">Заявка №{{ application.pk }}</h4>
+        </div>
+
+        <h5 class="fw-bold">{{ application.title }}</h5>
+        <p class="text-muted">{{ application.description }}</p>
+
+        <div style="display:flex; gap:20px; flex-wrap:wrap; margin-top:15px;">
+            <div>
+                <strong>Статус:</strong><br>
+                {% if application.status == "New" %}
+                    <span style="color:white; background:blue; padding:2px 8px; border-radius:6px; font-weight:600;">Нова</span>
+                {% elif application.status == "In_progress" %}
+                    <span style="color:white; background:orange; padding:2px 8px; border-radius:6px; font-weight:600;">В роботі</span>
+                {% elif application.status == "Done" %}
+                    <span style="color:white; background:green; padding:2px 8px; border-radius:6px; font-weight:600;">Виконано</span>
+                {% elif application.status == "Rejected" %}
+                    <span style="color:white; background:red; padding:2px 8px; border-radius:6px; font-weight:600;">Відхилено</span>
+                {% endif %}
+            </div>
+
+            <div>
+                <strong>Пріоритет:</strong><br>
+                {% if application.priority == "Low" %}
+                    <span style="color:white; background:green; padding:2px 8px; border-radius:6px; font-weight:600;">Низький</span>
+                {% elif application.priority == "Medium" %}
+                    <span style="color:black; background:orange; padding:2px 8px; border-radius:6px; font-weight:600;">Середній</span>
+                {% elif application.priority == "High" %}
+                    <span style="color:white; background:red; padding:2px 8px; border-radius:6px; font-weight:600;">Високий</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if application.staff_note %}
+            <div style="margin-top:20px; padding:15px; background:#f5f5f5; border-left:4px solid #007bff; border-radius:8px;">
+                <strong>Коментар staff:</strong><br>
+                {{ application.staff_note }}
+            </div>
+        {% endif %}
+
+        <div class="text-muted mt-3" style="font-size:14px;">
+            <p>Створено: {{ application.created_at|date:"d.m.Y H:i" }}</p>
+            <p>Оновлено: {{ application.updated_at|date:"d.m.Y H:i" }}</p>
+        </div>
+
+        <div class="text-end mt-3">
+            <a href="{% url 'home' %}" style="
+                background:#000000;
+                color:white;
+                padding:8px 18px;
+                border-radius:6px;
+                text-decoration:none;
+                font-size:14px;
+                display:inline-block;
+                transition:0.2s;
+            "
+            onmouseover="this.style.background='#333';"
+            onmouseout="this.style.background='#000';"
+            >
+                Назад
+            </a>
+        </div>
+
+    </div>
+
+    <div style="
+        background:#ffffff;
+        border-radius:14px;
+        padding:20px;
+        box-shadow:0 4px 20px rgba(0,0,0,0.06);
+        max-width:800px;
+        margin:auto;
+        margin-top:40px;
+    ">
+
+        <h5 style="margin-bottom:15px; font-weight:600;">Чат по заявці</h5>
+
+        <div style="max-height:400px; overflow-y:auto; margin-bottom:15px;">
+            {% for message in messages %}
+                <div style="margin-bottom:12px; display:flex; justify-content: {% if message.author == request.user %}flex-end{% else %}flex-start{% endif %};">
+                    <div style="
+                        background: {% if message.author == request.user %}#000000; color:white;{% else %}#f5f5f5; color:#333;{% endif %};
+                        padding:10px 15px;
+                        border-radius:12px;
+                        max-width:80%;
+                        word-wrap:break-word;
+                    ">
+                        <small style="font-size:12px; opacity:0.7;">
+                            {% if message.author == request.user %}
+                                Ви
+                            {% else %}
+                                {% if message.author.is_staff %}
+                                    Staff: {{ message.author.username }}
+                                {% else %}
+                                    {{ message.author.username }}
+                                {% endif %}
+                            {% endif %}
+                        </small>
+                        <div style="margin-top:4px;">{{ message.text }}</div>
+                        <small style="display:block; font-size:10px; opacity:0.5; margin-top:4px;">
+                            {{ message.created_at|date:"d.m.Y H:i" }}
+                        </small>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted">Повідомлень поки що немає.</p>
+            {% endfor %}
+        </div>
+
+        <form method="post" style="display:flex; gap:10px;">
+            {% csrf_token %}
+            <input type="text" name="text" placeholder="Написати повідомлення..." style="
+                flex:1;
+                padding:10px 15px;
+                border-radius:8px;
+                border:1px solid #ddd;
+                font-size:14px;
+            ">
+            <button type="submit" style="
+                background:#000000;
+                color:white;
+                padding:8px 18px;
+                border:none;
+                border-radius:6px;
+                font-size:14px;
+                transition:0.2s;
+            "
+            onmouseover="this.style.background='#333';"
+            onmouseout="this.style.background='#000';"
+            >
+                Надіслати
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

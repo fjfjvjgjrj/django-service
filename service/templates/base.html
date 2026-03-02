@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Мій Сервіс Заявок</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f2f2f2;
+        }
+
+        nav {
+            background: #ffffff;
+            padding: 15px 30px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        nav span {
+            font-weight:600;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #000;
+            padding:6px 12px;
+            border-radius:6px;
+            transition:0.2s;
+        }
+
+        nav a:hover {
+            background: #e0e0e0;
+        }
+
+        nav form button {
+            background: #000000;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        nav form button:hover {
+            background: #333;
+        }
+
+        .staff-link {
+            color: darkred;
+            font-weight: bold;
+        }
+
+        main {
+            padding: 40px 20px;
+        }
+
+        hr {
+            margin:0;
+            border:0;
+            border-top:1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    {% if user.is_authenticated %}
+        <span>Привіт, {{ user.username }}!</span>
+
+        <a href="{% url 'home' %}">Моя сторінка</a>
+        <a href="{% url 'create_application' %}">Створити заявку</a>
+
+        {% if user.is_staff %}
+            <a href="{% url 'staff_dashboard' %}" class="staff-link">
+                 Staff Panel
+            </a>
+        {% endif %}
+
+        <form method="post" action="{% url 'logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">Вийти</button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}">Вхід</a>
+        <a href="{% url 'register' %}">Реєстрація</a>
+    {% endif %}
+</nav>
+
+<hr>
+
+<main>
+{% block content %}
+<h1>Ласкаво просимо на наш сервіс!</h1>
+<p>Тут можна зареєструватися або увійти, щоб створювати заявки.</p>
+{% endblock %}
+</main>
+
+</body>
+</html>

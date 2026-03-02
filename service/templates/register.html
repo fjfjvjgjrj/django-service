@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div style="
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:80vh;
+    padding:20px;
+    box-sizing:border-box;
+">
+
+    <div style="
+        background:#ffffff;
+        border-radius:14px;
+        padding:40px 30px;
+        box-shadow:0 4px 20px rgba(0,0,0,0.08);
+        width:100%;
+        max-width:400px;
+    ">
+
+        <h1 class="mb-4 fw-bold text-center">Реєстрація</h1>
+
+        <form method="post" style="display:flex; flex-direction:column; gap:18px;">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div style="display:flex; flex-direction:column;">
+                    <label style="font-weight:600; margin-bottom:4px;">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div style="font-size:13px; color:#6c757d;">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div style="color:red; font-size:13px;">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" style="
+                background:#000000;
+                color:white;
+                padding:10px 20px;
+                border:none;
+                border-radius:6px;
+                font-size:16px;
+                transition:0.2s;
+            "
+            onmouseover="this.style.background='#333';"
+            onmouseout="this.style.background='#000';"
+            >
+                Зареєструватися
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

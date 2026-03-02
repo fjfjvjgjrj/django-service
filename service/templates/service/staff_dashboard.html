@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Staff Dashboard</h1>
+
+<p>Це ваша панель для управління заявками.</p>
+
+<hr>
+
+<form method="get" style="margin-bottom: 20px;">
+    <label for="status">Фільтр по статусу:</label>
+    <select name="status" id="status" onchange="this.form.submit()">
+        <option value="">Всі</option>
+        <option value="New" {% if request.GET.status == "New" %}selected{% endif %}>New</option>
+        <option value="In_progress" {% if request.GET.status == "In_progress" %}selected{% endif %}>In Progress</option>
+        <option value="Done" {% if request.GET.status == "Done" %}selected{% endif %}>Done</option>
+        <option value="Rejected" {% if request.GET.status == "Rejected" %}selected{% endif %}>Rejected</option>
+    </select>
+</form>
+
+{% if applications %}
+    <style>
+        .action-btn {
+            padding: 4px 10px;
+            font-size: 13px;
+            border-radius: 4px;
+            text-decoration: none;
+            border: 1px solid #ccc;
+            background-color: white;
+            color: #333;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background-color: #333;
+            color: white;
+            border-color: #333;
+        }
+
+        .action-btn + .action-btn {
+            margin-left: 6px;
+        }
+    </style>
+
+    <table style="width:100%; border-collapse: collapse; font-family: Arial, sans-serif;">
+        <thead>
+            <tr style="background-color: #333; color: white;">
+                <th style="padding: 10px; border: 1px solid #ccc;">ID</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Назва</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Автор</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Статус</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Пріоритет</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Staff note</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Дія</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr style="background-color: {% cycle '#f9f9f9' '#e9e9e9' %};">
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ app.id }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ app.title }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ app.author.username }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">
+                    {% if app.status == "New" %}
+                        <span style="color: blue; font-weight: bold;">{{ app.status }}</span>
+                    {% elif app.status == "In_progress" %}
+                        <span style="color: orange; font-weight: bold;">{{ app.status }}</span>
+                    {% elif app.status == "Done" %}
+                        <span style="color: green; font-weight: bold;">{{ app.status }}</span>
+                    {% elif app.status == "Rejected" %}
+                        <span style="color: red; font-weight: bold;">{{ app.status }}</span>
+                    {% else %}
+                        {{ app.status }}
+                    {% endif %}
+                </td>
+                <td style="padding: 8px; border: 1px solid #ccc;">
+                    {% if app.priority == "High" %}
+                        <span style="color: red; font-weight: bold;">{{ app.priority }}</span>
+                    {% elif app.priority == "Medium" %}
+                        <span style="color: orange; font-weight: bold;">{{ app.priority }}</span>
+                    {% elif app.priority == "Low" %}
+                        <span style="color: green; font-weight: bold;">{{ app.priority }}</span>
+                    {% else %}
+                        {{ app.priority }}
+                    {% endif %}
+                </td>
+                <td style="padding: 8px; border: 1px solid #ccc;">{{ app.staff_note|default:"-" }}</td>
+                <td style="padding: 8px; border: 1px solid #ccc;">
+                    <a href="{% url 'application_detail' app.pk %}" class="action-btn">Чат</a>
+                    <a href="{% url 'staff_edit_application' app.pk %}" class="action-btn">Редагувати</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Заявок поки що немає.</p>
+{% endif %}
+
+<p style="margin-top: 20px;">
+    <a href="{% url 'home' %}">Назад на головну</a>
+</p>
+
+{% endblock %}
